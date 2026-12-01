@@ -9,19 +9,25 @@
 // and the SAME public fields the construction code in Intel.cpp already sets,
 // but uses the pattern proven on hardware by skyline-mm and the Spaces Command
 // port: bundled-SVG jacks, plain VCVButton with a separate light child, and
-// plain RoundBlackKnob.
+// bundled-SVG knob.
 //
 // Known visual differences on device (cosmetic only, the DSP is identical):
 //  - Octagon FX buttons and the 4-level fill-bar TRIG buttons become round
 //    buttons with a light: on/off for the FX buttons, brightness = fill level
 //    (1/4..4/4) for the TRIG buttons.
 //  - The gradient meter bar becomes 10 segment lights (METER_SEG_LIGHT).
-//  - FX knobs are the stock RoundBlackKnob size.
+//  - FX knobs are bundled SvgKnob art at the original 6 mm size.
 #include "plugin.hpp"
 
 using namespace rack::componentlibrary;
 
-struct IntelKnob : RoundBlackKnob {};
+struct IntelKnob : app::SvgKnob {
+	IntelKnob() {
+		minAngle = -0.83f * (float) M_PI;
+		maxAngle = 0.83f * (float) M_PI;
+		setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/IntelKnob.svg")));
+	}
+};
 
 struct IntelPort : app::SvgPort {
 	IntelPort() {

@@ -22,12 +22,12 @@ Needs cmake >= 3.22, ninja, and `arm-none-eabi-gcc` 12.2/12.3/15.3.
 Only widgets (see `mm_widgets.hpp`); the module/DSP code is shared. MetaModule draws
 knobs/buttons/lights itself, so the custom NanoVG widgets are swapped for ones built
 the same way as skyline-mm (proven on hardware): jacks are `app::SvgPort` using a
-bundled SVG (`svg/IntelJack.svg`, pre-rendered 1:1 to `assets/IntelJack.png`), buttons
-are `VCVButton` with a separate light, knobs are `RoundBlackKnob`.
+bundled SVG (`svg/IntelJack.svg`, pre-rendered at device pixel size (mm x 1.868) to `assets/IntelJack.png`), buttons
+are `VCVButton` with a separate light, knobs are `SvgKnob` with bundled art (original size, dark body).
 
 Cosmetic differences on device: the octagon FX buttons and the fill-bar TRIG buttons
 are round buttons with a light (on/off for FX, brightness = fill level for TRIG, blue =
 rate, green = depth); the gradient meter is 10 segment lights (module code adds
-`METER_SEG_LIGHT` under `#ifdef METAMODULE` only); FX knobs are stock size. The panel
+`METER_SEG_LIGHT` under `#ifdef METAMODULE` only); FX knobs are the original size. The panel
 PNG in `assets/` is rendered from `res/Intel.svg` at 240px height (re-render if you
 change the panel).
