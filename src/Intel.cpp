@@ -177,6 +177,9 @@ struct Intel : Module {
 		ENUMS(RATEDIV3_LIGHT, 1), ENUMS(DEPTH3_LIGHT, 1),
 		ENUMS(RATEDIV4_LIGHT, 1), ENUMS(DEPTH4_LIGHT, 1),
 		ENUMS(METER_LIGHT, 1),
+#ifdef METAMODULE
+		ENUMS(METER_SEG_LIGHT, 10),  // MetaModule can't draw the NanoVG gradient bar: 10 segment lights instead
+#endif
 		NUM_LIGHTS
 	};
 
@@ -458,7 +461,12 @@ struct Intel : Module {
 		meterMs += (ms - meterMs) * std::min(1.f, args.sampleTime / 0.1f);
 		if ((meterDiv++ & 31) == 0) {  // dB conversion is comparatively costly; ~1.5kHz update is plenty
 			float rmsDb = 10.f * std::log10(std::max(meterMs, 1e-12f));
-			lights[METER_LIGHT].setBrightness(clamp((rmsDb + 42.f) / 42.f, 0.f, 1.f));
+			float meterLevel = clamp((rmsDb + 42.f) / 42.f, 0.f, 1.f);
+			lights[METER_LIGHT].setBrightness(meterLevel);
+#ifdef METAMODULE
+			for (int i = 0; i < 10; i++)
+				lights[METER_SEG_LIGHT + i].setBrightness(meterLevel > (i + 0.5f) / 10.f ? 1.f : 0.f);
+#endif
 		}
 
 		// --- LFO / trigger channels ---
@@ -566,6 +574,13 @@ struct Intel : Module {
 	}
 };
 
+// MetaModule build (-DMETAMODULE, see metamodule/): the custom NanoVG-drawn
+// widgets below can't render on the device, so that build substitutes
+// stock-based widgets from metamodule/mm_widgets.hpp. The Rack build is unchanged.
+#ifdef METAMODULE
+#include "mm_widgets.hpp"
+#else
+#define MM_WIDGET_ADDPARAM_OVERLOADS
 // ---------------------------------------------------------------------
 // Widget-side buttons: hand-drawn, matching Command's own proven
 // SquareButton pattern (self-contained ParamWidget reading its own
@@ -702,12 +717,14 @@ struct IntelKnob : RoundBlackKnob {
 		nvgRestore(args.vg);
 	}
 };
+#endif  // METAMODULE
 
 // ---------------------------------------------------------------------
 // Widget
 // ---------------------------------------------------------------------
 
 struct IntelWidget : ModuleWidget {
+	MM_WIDGET_ADDPARAM_OVERLOADS
 	IntelWidget(Intel* module) {
 		setModule(module);
 		setPanel(createPanel(asset::plugin(pluginInstance, "res/Intel.svg")));
@@ -765,6 +782,15 @@ struct IntelWidget : ModuleWidget {
 			addParam(createParamCentered<IntelKnob>(mm2px(Vec(fxKnobX[i], 115.8)), module, fxKnobParam[i]));
 		}
 
+#ifdef METAMODULE
+		// Meter: 10 segment lights across the meter groove (green..amber..red)
+		for (int i = 0; i < 10; i++) {
+			float sx = 10.9f + 54.32f * (i + 0.5f) / 10.f, sy = 13.9f + 11.41f / 2.f;
+			if (i < 6)      addChild(createLightCentered<SmallSimpleLight<GreenLight>>(mm2px(Vec(sx, sy)), module, Intel::METER_SEG_LIGHT + i));
+			else if (i < 9) addChild(createLightCentered<SmallSimpleLight<YellowLight>>(mm2px(Vec(sx, sy)), module, Intel::METER_SEG_LIGHT + i));
+			else            addChild(createLightCentered<SmallSimpleLight<RedLight>>(mm2px(Vec(sx, sy)), module, Intel::METER_SEG_LIGHT + i));
+		}
+#else
 		// Meter: single full-height gradient bar, position/size from intel_layout.json
 		auto* meter = new IntelMeterWidget();
 		meter->box.pos = mm2px(Vec(10.9, 13.9));
@@ -772,6 +798,7 @@ struct IntelWidget : ModuleWidget {
 		meter->mod = module;
 		meter->lightId = Intel::METER_LIGHT;
 		addChild(meter);
+#endif
 	}
 };
 

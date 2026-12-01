@@ -1,0 +1,12 @@
+{
+	"MetaModuleBrandName": "Grandsummoner",
+	"MetaModulePluginMaintainer": "Grandsummoner",
+	"MetaModulePluginMaintainerUrl": "https://github.com/Grandsummoner/intel",
+	"MetaModuleDescription": "Intel: modulation + FX and triggers (delay into reverb with shimmer, 4 rate/depth LFO trigger channels, level meter), ported from the VCV Rack plugin.",
+	"MetaModuleIncludedModules": [
+		{
+			"slug": "Intel",
+			"name": "Intel"
+		}
+	]
+}
